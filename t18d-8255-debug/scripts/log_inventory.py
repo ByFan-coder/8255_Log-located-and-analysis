@@ -3,8 +3,11 @@ import argparse
 import json
 import os
 from pathlib import Path
+from editor_line_locator import is_display_path
 
 def inventory(root, allow_display=False):
+    if not allow_display and is_display_path(root):
+        return {"root": str(Path(root).absolute()), "files": [{"path": ".", "status": "awaiting_permission"}]}
     root = Path(root).resolve(strict=True)
     if not root.is_dir():
         raise ValueError("root must be a directory")
@@ -12,7 +15,9 @@ def inventory(root, allow_display=False):
     def onerror(error):
         result.append({"path": str(error.filename), "status": "unreadable"})
     for directory, dirs, names in os.walk(root, followlinks=False, onerror=onerror):
-        dirs[:] = sorted(d for d in dirs if d not in {".git", "code", "protocol", ".analysis", ".private-cases"} and not (Path(directory)/d).is_symlink())
+        dirs[:] = sorted(d for d in dirs if d not in {".git", "code", "protocol", ".analysis", ".private-cases"}
+                         and not (Path(directory)/d).is_symlink()
+                         and not getattr(os.path, "isjunction", lambda _: False)(Path(directory)/d))
         for name in list(dirs):
             if name.lower().startswith("display_log") and not allow_display:
                 result.append({"path": (Path(directory)/name).relative_to(root).as_posix(), "status": "awaiting_permission"})

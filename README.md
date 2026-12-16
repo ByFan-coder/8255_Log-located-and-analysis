@@ -4,7 +4,7 @@
 
 从当前日志目录开始，先确认故障时间和日志覆盖，再查 QNX、屏端以及其他相关软件层，输出可复核的分析、日志位置与下一步建议。
 
-当前版本：**v1.1.0**。下载：[GitHub Releases](https://github.com/ByFan-coder/8255_Log-located-and-analysis/releases)。
+已发布版本为 [v1.1.0](https://github.com/ByFan-coder/8255_Log-located-and-analysis/releases)。如需使用下方开发版工具，请从对应 Git 分支安装完整技能目录。
 
 ## 主要能力
 
@@ -88,6 +88,8 @@ Bug表单简记：ID、项目/版本、故障对象与现象、发生时间/启�
 
 ## 输出约定
 
+保留原始压缩包。单文件 gzip 解压后与原包放在同一目录，多文件归档可在原目录按包名建子目录。遇到同名但内容不同的文件时另选名称，避免覆盖。报告、截图、屏幕信息和 Bug 索引均引用原目录中实际解压文件的路径，并在该文件上复核编辑器行号。
+
 首先说明“时间与覆盖”。驱动或屏端问题给必要的时间线、证据、可能原因和验证建议。仍考虑屏端时，按实际故障屏输出：
 
 ```text
@@ -122,6 +124,10 @@ VERSION
 docs/releases/v1.1.0.md
 scripts/build_release.py
 tests/test_editor_line_locator.py
+tests/test_log_tools.py
+tests/test_build_release.py
+release_manifest.json
+evals/
 t18d-8255-debug/
   SKILL.md
   agents/openai.yaml
@@ -129,6 +135,9 @@ t18d-8255-debug/
     bug-form-dedup.md
   assets/bug_table.md
   scripts/editor_line_locator.py
+  scripts/log_inventory.py
+  scripts/log_coverage.py
+  scripts/log_extract.py
 ```
 
 仓库包含技能指令、抽象案例经验和定位工具，不附现场原始日志、core、聊天记录或项目源码。
@@ -155,4 +164,6 @@ python -B scripts/build_release.py --output-dir ./dist
 - `log_extract.py <文件> --start 2026-01-01T14:02:00 --end 2026-01-01T14:08:00`：流式 JSONL 输出候选窗口及物理行号，未识别时间戳的后续行仅为候选续行。不能视作所有格式的完整窗口。遇到读取错误退出非零，丢弃不完整输出。
 - `editor_line_locator.py <文件> --queries-file queries.json`：JSON 字符串数组，一次扫描多条查询。
 
-未知格式、无年份日志、未确认时区及专用封装继续按 Skill 原有流程检查。仅在用户同意后给屏端工具添加 `--allow-display`。真实案例回归流程见 [evals/README.md](evals/README.md)，不附模拟故障日志。
+四个工具默认跳过或拒绝读取路径中含有以 `display_log` 开头的文件或目录，匹配时忽略大小写。直接清点该目录或其子目录时只返回 `awaiting_permission`。仅在用户明确同意后添加 `--allow-display`。
+
+未知格式、无年份日志、未确认时区及专用封装继续按 Skill 原有流程检查。真实案例回归流程见 [evals/README.md](evals/README.md)。

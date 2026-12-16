@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 import json
 from pathlib import Path
 import re
-from editor_line_locator import iter_editor_lines
+from editor_line_locator import iter_editor_lines, check_display
 
 STAMP = re.compile(r"^\s*(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)(?=\s|$|\])")
 
@@ -20,14 +20,14 @@ def timestamp(line):
 def domain(value):
     return "naive_wall" if value.utcoffset() is None else "offset_wall"
 
-def survey(path, encoding="utf-8-sig", gap_seconds=120):
+def survey(path, encoding="utf-8-sig", gap_seconds=120, *, allow_display=False):
     if gap_seconds <= 0:
         raise ValueError("gap_seconds must be positive")
     segments = []
     previous = None
     count = 0
     reason = "first_observation"
-    for number, line in iter_editor_lines(path, encoding):
+    for number, line in iter_editor_lines(path, encoding, allow_display=allow_display):
         current = timestamp(line)
         if current is None:
             continue
@@ -56,10 +56,6 @@ def assess(report, target):
     return {"target": target.isoformat(), "candidate_segments": matches, "coverage": "unknown",
             "observation_status": "inside_observed_range" if matches else "outside_observed_ranges_or_unaligned"}
 
-def check_display(path, allow_display):
-    if not allow_display and any(part.lower().startswith("display_log") for part in Path(path).resolve().parts):
-        raise ValueError("display_log requires explicit permission")
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
@@ -69,8 +65,7 @@ def main():
     parser.add_argument("--allow-display", action="store_true")
     args = parser.parse_args()
     try:
-        check_display(args.path, args.allow_display)
-        report = survey(args.path, args.encoding, args.gap_seconds)
+        report = survey(args.path, args.encoding, args.gap_seconds, allow_display=args.allow_display)
         if args.target is not None:
             report.update(assess(report, args.target))
     except (OSError, UnicodeError, LookupError, EOFError, ValueError) as error:

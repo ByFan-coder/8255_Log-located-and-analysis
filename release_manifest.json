@@ -1,0 +1,15 @@
+[
+  "SKILL.md",
+  "agents/openai.yaml",
+  "assets/bug_table.md",
+  "references/bug-form-dedup.md",
+  "references/diagnosis.md",
+  "references/history.md",
+  "references/log-map.md",
+  "references/report-template.md",
+  "references/time-alignment.md",
+  "scripts/editor_line_locator.py",
+  "scripts/log_coverage.py",
+  "scripts/log_extract.py",
+  "scripts/log_inventory.py"
+]

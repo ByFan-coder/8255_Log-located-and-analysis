@@ -9,3 +9,5 @@ dist/
 *.dmp
 tests/.scratch-*/
 /bug_table.md
+.private-cases/
+.analysis/

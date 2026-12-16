@@ -145,3 +145,14 @@ python -B scripts/build_release.py --output-dir ./dist
 打包脚本检查技能名称、内部引用及元数据结构，生成带顶层技能文件夹的 ZIP 和 SHA-256 清单，并逐文件校验压缩包。结构校验不等于现场分析已经自动验证。
 
 发布说明：[v1.1.0](docs/releases/v1.1.0.md)；历史版本：[v1.0.0](docs/releases/v1.0.0.md)。
+
+## 开发版：日志预处理与真实案例评估
+
+以下脚本位于 `t18d-8255-debug/scripts/`，仅用标准库。建议使用 Python 3.10+，Windows 使用 `python -X utf8`。
+
+- `log_inventory.py <日志目录>`：清点文件、识别候选格式；默认不读取 display_log 内容。
+- `log_coverage.py <文件> --target 2026-01-01T14:05:00`：只支持行首带完整日期的 ISO 风格时间戳，输出候选观测区间，不自动确认 boot、连续覆盖或跨端对齐。
+- `log_extract.py <文件> --start 2026-01-01T14:02:00 --end 2026-01-01T14:08:00`：流式 JSONL 输出候选窗口及物理行号，未识别时间戳的后续行仅为候选续行。不能视作所有格式的完整窗口。遇到读取错误退出非零，丢弃不完整输出。
+- `editor_line_locator.py <文件> --queries-file queries.json`：JSON 字符串数组，一次扫描多条查询。
+
+未知格式、无年份日志、未确认时区及专用封装继续按 Skill 原有流程检查。仅在用户同意后给屏端工具添加 `--allow-display`。真实案例回归流程见 [evals/README.md](evals/README.md)，不附模拟故障日志。
